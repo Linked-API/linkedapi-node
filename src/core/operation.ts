@@ -40,6 +40,8 @@ export const OPERATION_NAME = {
   fetchCompany: 'fetchCompany',
   fetchPost: 'fetchPost',
   fetchJob: 'fetchJob',
+  findPersonEmail: 'findPersonEmail',
+  findPersonByEmail: 'findPersonByEmail',
   reactToPost: 'reactToPost',
   commentOnPost: 'commentOnPost',
   reactToComment: 'reactToComment',

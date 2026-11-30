@@ -14,6 +14,8 @@ import {
   FetchJob,
   FetchPerson,
   FetchPost,
+  FindPersonByEmail,
+  FindPersonEmail,
   IgnoreInvitation,
   ManageConversation,
   NvCreateList,
@@ -169,6 +171,8 @@ class LinkedApi {
     this.searchPosts = new SearchPosts(this.httpClient);
     this.fetchCompany = new FetchCompany(this.httpClient);
     this.fetchPerson = new FetchPerson(this.httpClient);
+    this.findPersonEmail = new FindPersonEmail(this.httpClient);
+    this.findPersonByEmail = new FindPersonByEmail(this.httpClient);
     this.fetchPost = new FetchPost(this.httpClient);
     this.fetchJob = new FetchJob(this.httpClient);
     this.reactToPost = new ReactToPost(this.httpClient);
@@ -240,6 +244,8 @@ class LinkedApi {
       this.searchPosts,
       this.fetchCompany,
       this.fetchPerson,
+      this.findPersonEmail,
+      this.findPersonByEmail,
       this.fetchPost,
       this.fetchJob,
       this.reactToPost,
@@ -990,6 +996,70 @@ class LinkedApi {
    * ```
    */
   public fetchPerson: FetchPerson;
+
+  /**
+   * Find the email address of a LinkedIn person by their profile URL.
+   *
+   * The address comes from the person's Contact info, from an email-finding provider, or both,
+   * as `source` says (default `contactInfo`, which is free). Provider lookups are paid with
+   * enrichment credits: a lookup uses 1 credit only when `providerStatus` is `found`. With a paid
+   * source and no credits, `execute` throws `insufficientEnrichmentCredits`.
+   *
+   * The action opens the person's profile (one `stPersonProfileViews`) and, when it needs the
+   * company's website, their current company page (one `stCompanyPageViews`).
+   *
+   * @param params - The person's URL, `source`, and `requireWorkEmail` (only with `contactInfoThenProvider`)
+   * @returns Promise resolving to the addresses found and the provider status
+   *
+   * @see {@link https://linkedapi.io/docs/finding-person-email/ Finding a Person's Email}
+   * @see {@link https://linkedapi.io/docs/action-st-find-person-email/ st.findPersonEmail Action Documentation}
+   * @see {@link https://linkedapi.io/docs/enrichment-credits/ Enrichment Credits}
+   *
+   * @example
+   * ```typescript
+   * const workflow = await linkedapi.findPersonEmail.execute({
+   *   personUrl: "https://www.linkedin.com/in/john-doe",
+   *   source: "contactInfoThenProvider",
+   *   requireWorkEmail: true
+   * });
+   *
+   * const emailResult = await linkedapi.findPersonEmail.result(workflow.workflowId);
+   * if (emailResult.data) {
+   *   console.log("Emails:", emailResult.data.emails);
+   *   console.log("Provider status:", emailResult.data.providerStatus);
+   * }
+   * ```
+   */
+  public findPersonEmail: FindPersonEmail;
+
+  /**
+   * Find the LinkedIn profile of the person behind an email address.
+   *
+   * The lookup uses 10 enrichment credits only when a profile is found (`providerStatus` is
+   * `found`); otherwise `personUrl` is `null` and nothing is charged. With fewer than 10 credits,
+   * `execute` throws `insufficientEnrichmentCredits`. It opens no LinkedIn page and counts against
+   * no account limit. To read the profile, pass the returned `personUrl` to `fetchPerson`.
+   *
+   * @param params - The email address to look up
+   * @returns Promise resolving to the profile URL and the provider status
+   *
+   * @see {@link https://linkedapi.io/docs/finding-profile-by-email/ Finding a Profile by Email}
+   * @see {@link https://linkedapi.io/docs/action-st-find-person-by-email/ st.findPersonByEmail Action Documentation}
+   * @see {@link https://linkedapi.io/docs/enrichment-credits/ Enrichment Credits}
+   *
+   * @example
+   * ```typescript
+   * const workflow = await linkedapi.findPersonByEmail.execute({
+   *   email: "jane.doe@acme.com"
+   * });
+   *
+   * const lookupResult = await linkedapi.findPersonByEmail.result(workflow.workflowId);
+   * if (lookupResult.data?.personUrl) {
+   *   console.log("Profile:", lookupResult.data.personUrl);
+   * }
+   * ```
+   */
+  public findPersonByEmail: FindPersonByEmail;
 
   /**
    * Retrieve person information via Sales Navigator.

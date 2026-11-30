@@ -1,5 +1,7 @@
 export * from './custom-workflow';
 export * from './fetch-person';
+export * from './find-person-email';
+export * from './find-person-by-email';
 export * from './search-companies';
 export * from './fetch-company';
 export * from './nv-fetch-company';

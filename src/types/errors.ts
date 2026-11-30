@@ -5,9 +5,9 @@ import { TOperationName } from '../core';
  * @see {@link https://linkedapi.io/docs/actions-overview/#result-options}
  * This error signals that the workflow action failed to complete, but the workflow completed as expected.
  * Common types:
- * - personNotFound (sendMessage, syncConversation, checkConnectionStatus, sendConnectionRequest, withdrawConnectionRequest, removeConnection, endorsePersonSkill, endorsePersonSkills, fetchPerson, nvSendMessage, nvSyncConversation, nvFetchPerson, nvSaveLead, nvUnsaveLead, nvRemoveLeadFromList, rcFetchPerson, rcSendMessage)
+ * - personNotFound (sendMessage, syncConversation, checkConnectionStatus, sendConnectionRequest, withdrawConnectionRequest, removeConnection, endorsePersonSkill, endorsePersonSkills, fetchPerson, findPersonEmail, nvSendMessage, nvSyncConversation, nvFetchPerson, nvSaveLead, nvUnsaveLead, nvRemoveLeadFromList, rcFetchPerson, rcSendMessage)
  * - leadLocked (nvFetchPerson, nvSendMessage, nvSaveLead, nvUnsaveLead, nvRemoveLeadFromList)
- * - selfProfileNotAllowed (fetchPerson, nvFetchPerson)
+ * - selfProfileNotAllowed (fetchPerson, findPersonEmail, nvFetchPerson)
  * - personLikelyChangedPublicUrl (fetchPerson, sendMessage)
  * - messagingNotAllowed (sendMessage, nvSendMessage, rcSendMessage)
  * - alreadyPending (sendConnectionRequest)
@@ -23,7 +23,7 @@ import { TOperationName } from '../core';
  * - connectionNotFound (removeConnection, endorsePersonSkill, endorsePersonSkills)
  * - skillNotFound (endorsePersonSkill)
  * - endorsementUnavailable (endorsePersonSkill, endorsePersonSkills)
- * - limitExceeded (operations subject to action limits, including endorsePersonSkill, endorsePersonSkills, rcSearchPeople, rcFetchPerson, rcSaveToProject and rcSendMessage)
+ * - limitExceeded (operations subject to action limits, including endorsePersonSkill, endorsePersonSkills, findPersonEmail, rcSearchPeople, rcFetchPerson, rcSaveToProject and rcSendMessage)
  * - searchingNotAllowed (searchCompanies, searchPeople, searchJobs, searchPosts, nvSearchCompanies, nvSearchPeople)
  * - filterNotApplied (searchPeople, searchCompanies, searchPosts, retrieveConnections, fetchCompany, nvSearchPeople, nvSearchCompanies, nvFetchCompany, rcSearchPeople)
  * - searchInterfaceMismatch (searchJobs)
@@ -134,6 +134,7 @@ export interface TLinkedApiActionError {
  * This error is thrown when a request fails.
  * plusPlanRequired applies to every nv.* and rc.* action, including custom workflows.
  * signalLimitReached, signalNotFound and signalStopped come from the signal methods (createSignal, getSignal, pauseSignal, resumeSignal, deleteSignal).
+ * insufficientEnrichmentCredits comes from findPersonEmail with a paid source and from findPersonByEmail (and custom workflows containing them) when the enrichment credit balance cannot pay for one lookup.
  * @see {@link https://linkedapi.io/docs/making-requests/#common-errors}
  */
 export const LINKED_API_ERROR = {
@@ -163,6 +164,7 @@ export const LINKED_API_ERROR = {
   signalLimitReached: 'signalLimitReached',
   signalNotFound: 'signalNotFound',
   signalStopped: 'signalStopped',
+  insufficientEnrichmentCredits: 'insufficientEnrichmentCredits',
 } as const;
 export type TLinkedApiErrorType = (typeof LINKED_API_ERROR)[keyof typeof LINKED_API_ERROR];
 export class LinkedApiError extends Error {
