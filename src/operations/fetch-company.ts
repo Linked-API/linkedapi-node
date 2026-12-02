@@ -39,6 +39,11 @@ const FETCH_COMPANY_ACTIONS: TActionConfig[] = [
     actionType: 'st.retrieveCompanyPosts',
     configSource: 'postsRetrievalConfig',
   },
+  {
+    paramName: 'retrieveJobs',
+    actionType: 'st.retrieveCompanyJobs',
+    configSource: 'jobsRetrievalConfig',
+  },
 ];
 
 const RESPONSE_MAPPINGS = [
@@ -53,6 +58,10 @@ const RESPONSE_MAPPINGS = [
   {
     actionType: 'st.retrieveCompanyPosts',
     targetProperty: 'posts',
+  },
+  {
+    actionType: 'st.retrieveCompanyJobs',
+    targetProperty: 'jobs',
   },
 ];
 

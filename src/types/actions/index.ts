@@ -15,6 +15,7 @@ export * from './ignore-invitation-params.type';
 export * from './invitation-target.type';
 export * from './invitation-type.type';
 export * from './job';
+export * from './job-tracker';
 export * from './message';
 export * from './network';
 export * from './person';

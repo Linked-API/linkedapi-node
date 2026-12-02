@@ -3,11 +3,13 @@ import { buildLinkedApiHttpClient } from './core/linked-api-http-client';
 import type { TMappedResponse } from './mappers/base-mapper.abstract';
 import {
   AcceptInvitation,
+  ArchiveJob,
   CheckConnectionStatus,
   CommentOnPost,
   CreatePost,
   CreateRepost,
   CustomWorkflow,
+  DeleteTrackedJob,
   EndorsePersonSkill,
   EndorsePersonSkills,
   FetchCompany,
@@ -63,15 +65,20 @@ import {
   RetrievePerformance,
   RetrieveProfileViewers,
   RetrieveSSI,
+  RetrieveTrackedJobs,
+  SaveJob,
   SearchCompanies,
   SearchJobs,
   SearchPeople,
   SearchPosts,
   SendConnectionRequest,
   SendMessage,
+  SetJobStage,
   SyncConversation,
   SyncInbox,
   SyncNetwork,
+  UnarchiveJob,
+  UnsaveJob,
   WithdrawConnectionRequest,
 } from './operations';
 import {
@@ -175,6 +182,13 @@ class LinkedApi {
     this.findPersonByEmail = new FindPersonByEmail(this.httpClient);
     this.fetchPost = new FetchPost(this.httpClient);
     this.fetchJob = new FetchJob(this.httpClient);
+    this.retrieveTrackedJobs = new RetrieveTrackedJobs(this.httpClient);
+    this.saveJob = new SaveJob(this.httpClient);
+    this.unsaveJob = new UnsaveJob(this.httpClient);
+    this.setJobStage = new SetJobStage(this.httpClient);
+    this.archiveJob = new ArchiveJob(this.httpClient);
+    this.unarchiveJob = new UnarchiveJob(this.httpClient);
+    this.deleteTrackedJob = new DeleteTrackedJob(this.httpClient);
     this.reactToPost = new ReactToPost(this.httpClient);
     this.commentOnPost = new CommentOnPost(this.httpClient);
     this.reactToComment = new ReactToComment(this.httpClient);
@@ -248,6 +262,13 @@ class LinkedApi {
       this.findPersonByEmail,
       this.fetchPost,
       this.fetchJob,
+      this.retrieveTrackedJobs,
+      this.saveJob,
+      this.unsaveJob,
+      this.setJobStage,
+      this.archiveJob,
+      this.unarchiveJob,
+      this.deleteTrackedJob,
       this.reactToPost,
       this.commentOnPost,
       this.reactToComment,
@@ -1228,6 +1249,14 @@ class LinkedApi {
    * ```
    */
   public fetchJob: FetchJob;
+
+  public retrieveTrackedJobs: RetrieveTrackedJobs;
+  public saveJob: SaveJob;
+  public unsaveJob: UnsaveJob;
+  public setJobStage: SetJobStage;
+  public archiveJob: ArchiveJob;
+  public unarchiveJob: UnarchiveJob;
+  public deleteTrackedJob: DeleteTrackedJob;
 
   /**
    * Search for companies on LinkedIn using standard search.

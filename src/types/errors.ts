@@ -24,9 +24,9 @@ import { TOperationName } from '../core';
  * - skillNotFound (endorsePersonSkill)
  * - endorsementUnavailable (endorsePersonSkill, endorsePersonSkills)
  * - limitExceeded (operations subject to action limits, including endorsePersonSkill, endorsePersonSkills, findPersonEmail, rcSearchPeople, rcFetchPerson, rcSaveToProject and rcSendMessage)
- * - searchingNotAllowed (searchCompanies, searchPeople, searchJobs, searchPosts, nvSearchCompanies, nvSearchPeople)
+ * - searchingNotAllowed (searchCompanies, searchPeople, searchJobs, searchPosts, fetchCompany with retrieveJobs, nvSearchCompanies, nvSearchPeople)
  * - filterNotApplied (searchPeople, searchCompanies, searchPosts, retrieveConnections, fetchCompany, nvSearchPeople, nvSearchCompanies, nvFetchCompany, rcSearchPeople)
- * - searchInterfaceMismatch (searchJobs)
+ * - searchInterfaceMismatch (searchJobs, fetchCompany with retrieveJobs)
  * - searchTemporarilyUnavailable (nvSearchCompanies, nvSearchPeople, nvFetchCompany)
  * - companyNotFound (fetchCompany, nvFetchCompany, nvSaveAccount, nvUnsaveAccount, nvRemoveAccountFromList)
  * - listNotFound (nvSaveLead, nvSaveAccount, nvDeleteList, nvRetrieveListLeads, nvRetrieveListAccounts, nvRemoveLeadFromList, nvRemoveAccountFromList, nvRenameList, nvRetrieveAlerts)
@@ -36,7 +36,15 @@ import { TOperationName } from '../core';
  * - savedSearchNotFound (nvDeleteSavedSearch)
  * - savedSearchAlreadyExists, savedSearchLimitReached, savedSearchRenameUnconfirmed, savedSearchQueryMismatch (nvCreateSavedSearch)
  * - postNotFound (fetchPost, reactToPost, commentOnPost, createRepost)
- * - jobNotFound (fetchJob)
+ * - jobNotFound (fetchJob, saveJob, unsaveJob, setJobStage, archiveJob, unarchiveJob, deleteTrackedJob)
+ * - jobNotTracked (setJobStage, archiveJob, deleteTrackedJob)
+ * - jobNotArchived (unarchiveJob)
+ * - jobArchived (setJobStage)
+ * - stageNotAvailable (setJobStage, unarchiveJob)
+ * - stageManagedByLinkedIn (setJobStage)
+ * - stageNotHonoured (setJobStage, unarchiveJob)
+ * - saveControlNotOffered (saveJob, unsaveJob)
+ * - trackerTooLarge (saveJob, unsaveJob, setJobStage, archiveJob, unarchiveJob, deleteTrackedJob)
  * - commentingNotAllowed (commentOnPost)
  * - commentNotFound (openComment, reactToComment, replyToComment)
  * - replyingNotAllowed (replyToComment)
@@ -93,6 +101,14 @@ export const LINKED_API_ACTION_ERROR = {
   savedSearchQueryMismatch: 'savedSearchQueryMismatch',
   postNotFound: 'postNotFound',
   jobNotFound: 'jobNotFound',
+  jobNotTracked: 'jobNotTracked',
+  jobNotArchived: 'jobNotArchived',
+  jobArchived: 'jobArchived',
+  stageNotAvailable: 'stageNotAvailable',
+  stageManagedByLinkedIn: 'stageManagedByLinkedIn',
+  stageNotHonoured: 'stageNotHonoured',
+  saveControlNotOffered: 'saveControlNotOffered',
+  trackerTooLarge: 'trackerTooLarge',
   commentingNotAllowed: 'commentingNotAllowed',
   commentNotFound: 'commentNotFound',
   replyingNotAllowed: 'replyingNotAllowed',

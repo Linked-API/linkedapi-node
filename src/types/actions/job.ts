@@ -178,6 +178,7 @@ export interface TSearchJobResult {
   companyName: string | null;
   location: string | null;
   workplaceType: string | null;
+  postedDate: string | null;
   salary: TJobSalary | null;
   easyApply: boolean;
   isPromoted: boolean;

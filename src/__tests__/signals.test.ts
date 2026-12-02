@@ -38,6 +38,45 @@ const LIST_ALERTS_SIGNAL: TSignal = {
   nextCheckAt: null,
   listId: '7224792536903495680',
 };
+const JOB_SEARCH_SIGNAL: TSignal = {
+  id: 'sigsub-3',
+  type: SIGNAL_TYPE.jobSearch,
+  label: null,
+  status: 'active',
+  stoppedReason: null,
+  createdAt: '2026-12-01T08:00:00Z',
+  baselineAt: null,
+  lastCheckedAt: null,
+  nextCheckAt: null,
+  term: 'backend engineer',
+  location: 'United States',
+  filter: { easyApply: true },
+};
+const JOB_EVENT: TSignalEvent = {
+  id: 'sigev-2',
+  signalId: 'sigsub-3',
+  signalType: SIGNAL_TYPE.jobSearch,
+  label: null,
+  type: SIGNAL_EVENT_TYPE.jobPosted,
+  detectedAt: '2026-12-01T09:00:00Z',
+  job: {
+    jobId: '4416248954',
+    urn: null,
+    jobUrl: 'https://www.linkedin.com/jobs/view/4416248954/',
+    title: 'Backend Engineer',
+    companyName: 'Example',
+    location: 'United States',
+    workplaceType: 'remote',
+    postedDate: '2h',
+    salary: null,
+    easyApply: true,
+    isPromoted: false,
+    isSimilarMatch: false,
+  },
+  isReposted: true,
+  previousReport: { eventId: 'sigev-1',
+reportedAt: '2026-11-24T09:00:00Z' },
+};
 const CONNECTION_EVENT: TSignalEvent = {
   id: 'sigev-1',
   signalId: SIGNAL_ID,
@@ -131,6 +170,25 @@ const CASES: ReadonlyArray<TSignalCallCase> = [
     result: LIST_ALERTS_SIGNAL,
   },
   {
+    name: 'createSignal for a job search',
+    call: (api) =>
+      api.createSignal({
+        type: SIGNAL_TYPE.jobSearch,
+        term: 'backend engineer',
+        location: 'United States',
+        filter: { easyApply: true },
+      }),
+    url: 'https://api.test/signals',
+    method: 'POST',
+    body: {
+      type: 'jobSearch',
+      term: 'backend engineer',
+      location: 'United States',
+      filter: { easyApply: true },
+    },
+    result: JOB_SEARCH_SIGNAL,
+  },
+  {
     name: 'getSignals with filters',
     call: (api) =>
       api.getSignals({
@@ -213,6 +271,21 @@ const CASES: ReadonlyArray<TSignalCallCase> = [
       eventType: 'connectionAccepted',
     },
     result: { events: [CONNECTION_EVENT] },
+  },
+  {
+    name: 'pollSignals for job postings',
+    call: (api) =>
+      api.pollSignals({
+        signalType: SIGNAL_TYPE.jobSearch,
+        eventType: SIGNAL_EVENT_TYPE.jobPosted,
+      }),
+    url: 'https://api.test/signals/poll',
+    method: 'POST',
+    body: {
+      signalType: 'jobSearch',
+      eventType: 'jobPosted',
+    },
+    result: { events: [JOB_EVENT] },
   },
 ];
 
