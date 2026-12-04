@@ -11,6 +11,7 @@ export type TLimitCategory =
   | 'nvPersonProfileViews'
   | 'nvCompanyPageViews'
   | 'nvMessages'
+  | 'nvSaves'
   | 'rcPersonProfileViews'
   | 'rcSearchQueries'
   | 'rcMessages';
