@@ -18,6 +18,8 @@ import {
   FetchPost,
   FindPersonByEmail,
   FindPersonEmail,
+  FollowCompany,
+  FollowPerson,
   IgnoreInvitation,
   ManageConversation,
   NvCreateList,
@@ -78,7 +80,11 @@ import {
   SyncInbox,
   SyncNetwork,
   UnarchiveJob,
+  UnfollowCompany,
+  UnfollowPerson,
   UnsaveJob,
+  UpdateProfileAbout,
+  UpdateProfileIntro,
   WithdrawConnectionRequest,
 } from './operations';
 import {
@@ -172,6 +178,10 @@ class LinkedApi {
     this.removeConnection = new RemoveConnection(this.httpClient);
     this.endorsePersonSkill = new EndorsePersonSkill(this.httpClient);
     this.endorsePersonSkills = new EndorsePersonSkills(this.httpClient);
+    this.followPerson = new FollowPerson(this.httpClient);
+    this.unfollowPerson = new UnfollowPerson(this.httpClient);
+    this.followCompany = new FollowCompany(this.httpClient);
+    this.unfollowCompany = new UnfollowCompany(this.httpClient);
     this.searchCompanies = new SearchCompanies(this.httpClient);
     this.searchPeople = new SearchPeople(this.httpClient);
     this.searchJobs = new SearchJobs(this.httpClient);
@@ -198,6 +208,8 @@ class LinkedApi {
     this.retrieveFeed = new RetrieveFeed(this.httpClient);
     this.retrieveSSI = new RetrieveSSI(this.httpClient);
     this.retrievePerformance = new RetrievePerformance(this.httpClient);
+    this.updateProfileIntro = new UpdateProfileIntro(this.httpClient);
+    this.updateProfileAbout = new UpdateProfileAbout(this.httpClient);
     this.nvSendMessage = new NvSendMessage(this.httpClient);
     this.nvSyncConversation = new NvSyncConversation(this.httpClient);
     this.nvSyncInbox = new NvSyncInbox(this.httpClient);
@@ -252,6 +264,10 @@ class LinkedApi {
       this.removeConnection,
       this.endorsePersonSkill,
       this.endorsePersonSkills,
+      this.followPerson,
+      this.unfollowPerson,
+      this.followCompany,
+      this.unfollowCompany,
       this.searchCompanies,
       this.searchPeople,
       this.searchJobs,
@@ -278,6 +294,8 @@ class LinkedApi {
       this.retrieveFeed,
       this.retrieveSSI,
       this.retrievePerformance,
+      this.updateProfileIntro,
+      this.updateProfileAbout,
       this.nvSendMessage,
       this.nvSyncConversation,
       this.nvSyncInbox,
@@ -1854,6 +1872,30 @@ class LinkedApi {
   public endorsePersonSkills: EndorsePersonSkills;
 
   /**
+   * Follow a person. Following sends no connection request. Following a person the account
+   * already follows succeeds and changes nothing.
+   */
+  public followPerson: FollowPerson;
+
+  /**
+   * Unfollow a person. A connection, if there is one, stays. Unfollowing a person the account
+   * does not follow succeeds and changes nothing.
+   */
+  public unfollowPerson: UnfollowPerson;
+
+  /**
+   * Follow a company page. Following a company the account already follows succeeds and changes
+   * nothing.
+   */
+  public followCompany: FollowCompany;
+
+  /**
+   * Unfollow a company page. Unfollowing a company the account does not follow succeeds and
+   * changes nothing.
+   */
+  public unfollowCompany: UnfollowCompany;
+
+  /**
    * React to a LinkedIn post with an emoji reaction.
    *
    * This method adds a reaction (like, love, celebrate, support, funny, insightful) to a LinkedIn post.
@@ -2109,6 +2151,59 @@ class LinkedApi {
    * ```
    */
   public retrievePerformance: RetrievePerformance;
+
+  /**
+   * Change the first name, last name, additional name or headline on your own LinkedIn profile.
+   *
+   * Every field is optional: what you pass changes, and what you leave out keeps its current value.
+   * LinkedIn saves the intro as one form, so the intro fields you do not change are submitted again
+   * with the values they hold. Limits: 50 characters per name, 220 for the headline; an over-length
+   * value returns invalidProfileValue and nothing is saved.
+   *
+   * @param params - The intro fields to change
+   * @returns Promise resolving to the fields that changed, with the values LinkedIn saved, and any differences from the request
+   *
+   * @see {@link https://linkedapi.io/docs/action-st-update-profile-intro/ st.updateProfileIntro Action Documentation}
+   *
+   * @example
+   * ```typescript
+   * const workflow = await linkedapi.updateProfileIntro.execute({
+   *   headline: "Head of Growth at Example Company",
+   * });
+   *
+   * const result = await linkedapi.updateProfileIntro.result(workflow.workflowId);
+   * if (result.data) {
+   *   console.log("Changed:", result.data.changed);
+   * }
+   * ```
+   */
+  public updateProfileIntro: UpdateProfileIntro;
+
+  /**
+   * Replace the About section of your own LinkedIn profile.
+   *
+   * LinkedIn saves the About text together with the skills listed in the About section, so those
+   * skills are submitted again, unchanged. Limit: 2,600 characters; a longer text returns
+   * invalidProfileValue and nothing is saved.
+   *
+   * @param params - The new About text
+   * @returns Promise resolving to the text LinkedIn saved and any difference from the request
+   *
+   * @see {@link https://linkedapi.io/docs/action-st-update-profile-about/ st.updateProfileAbout Action Documentation}
+   *
+   * @example
+   * ```typescript
+   * const workflow = await linkedapi.updateProfileAbout.execute({
+   *   about: "I help B2B teams turn LinkedIn conversations into pipeline.",
+   * });
+   *
+   * const result = await linkedapi.updateProfileAbout.result(workflow.workflowId);
+   * if (result.data) {
+   *   console.log("Changed:", result.data.changed);
+   * }
+   * ```
+   */
+  public updateProfileAbout: UpdateProfileAbout;
 
   /**
    * Retrieve posts from the current account's personalized LinkedIn home feed.

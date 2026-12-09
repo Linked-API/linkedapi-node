@@ -5,9 +5,10 @@ import { TOperationName } from '../core';
  * @see {@link https://linkedapi.io/docs/actions-overview/#result-options}
  * This error signals that the workflow action failed to complete, but the workflow completed as expected.
  * Common types:
- * - personNotFound (sendMessage, syncConversation, checkConnectionStatus, sendConnectionRequest, withdrawConnectionRequest, removeConnection, endorsePersonSkill, endorsePersonSkills, fetchPerson, findPersonEmail, nvSendMessage, nvSyncConversation, nvFetchPerson, nvSaveLead, nvUnsaveLead, nvRemoveLeadFromList, rcFetchPerson, rcSendMessage)
+ * - personNotFound (sendMessage, syncConversation, checkConnectionStatus, sendConnectionRequest, withdrawConnectionRequest, removeConnection, endorsePersonSkill, endorsePersonSkills, followPerson, unfollowPerson, fetchPerson, findPersonEmail, nvSendMessage, nvSyncConversation, nvFetchPerson, nvSaveLead, nvUnsaveLead, nvRemoveLeadFromList, rcFetchPerson, rcSendMessage)
  * - leadLocked (nvFetchPerson, nvSendMessage, nvSaveLead, nvUnsaveLead, nvRemoveLeadFromList)
- * - selfProfileNotAllowed (fetchPerson, findPersonEmail, nvFetchPerson)
+ * - selfProfileNotAllowed (fetchPerson, findPersonEmail, followPerson, unfollowPerson, nvFetchPerson)
+ * - personNotFollowable (followPerson, unfollowPerson)
  * - personLikelyChangedPublicUrl (fetchPerson, sendMessage)
  * - messagingNotAllowed (sendMessage, nvSendMessage, rcSendMessage)
  * - alreadyPending (sendConnectionRequest)
@@ -23,12 +24,12 @@ import { TOperationName } from '../core';
  * - connectionNotFound (removeConnection, endorsePersonSkill, endorsePersonSkills)
  * - skillNotFound (endorsePersonSkill)
  * - endorsementUnavailable (endorsePersonSkill, endorsePersonSkills)
- * - limitExceeded (operations subject to action limits, including endorsePersonSkill, endorsePersonSkills, findPersonEmail, rcSearchPeople, rcFetchPerson, rcSaveToProject and rcSendMessage)
+ * - limitExceeded (operations subject to action limits, including endorsePersonSkill, endorsePersonSkills, followPerson, unfollowPerson, followCompany, unfollowCompany, findPersonEmail, rcSearchPeople, rcFetchPerson, rcSaveToProject and rcSendMessage)
  * - searchingNotAllowed (searchCompanies, searchPeople, searchJobs, searchPosts, fetchCompany with retrieveJobs, nvSearchCompanies, nvSearchPeople)
  * - filterNotApplied (searchPeople, searchCompanies, searchPosts, retrieveConnections, fetchCompany, nvSearchPeople, nvSearchCompanies, nvFetchCompany, rcSearchPeople)
  * - searchInterfaceMismatch (searchJobs, fetchCompany with retrieveJobs)
  * - searchTemporarilyUnavailable (nvSearchCompanies, nvSearchPeople, nvFetchCompany)
- * - companyNotFound (fetchCompany, nvFetchCompany, nvSaveAccount, nvUnsaveAccount, nvRemoveAccountFromList)
+ * - companyNotFound (fetchCompany, followCompany, unfollowCompany, nvFetchCompany, nvSaveAccount, nvUnsaveAccount, nvRemoveAccountFromList)
  * - listNotFound (nvSaveLead, nvSaveAccount, nvDeleteList, nvRetrieveListLeads, nvRetrieveListAccounts, nvRemoveLeadFromList, nvRemoveAccountFromList, nvRenameList, nvRetrieveAlerts)
  * - listAlreadyExists (nvCreateList, nvRenameList)
  * - listNotDeletable (nvDeleteList)
@@ -63,12 +64,15 @@ import { TOperationName } from '../core';
  * - conversationsNotSynced (pollConversations)
  * - threadNotFound (manageConversation, nvManageConversation)
  * - ssiNotAvailable (retrieveSSI)
+ * - profileFieldNotSupported (updateProfileIntro)
+ * - invalidProfileValue, profileEditConflict, profileEditorNotLoaded, profileEditorUnsupported, profileUpdateUnconfirmed (updateProfileIntro, updateProfileAbout)
  * - unexpectedError (any operation)
  */
 export const LINKED_API_ACTION_ERROR = {
   personNotFound: 'personNotFound',
   leadLocked: 'leadLocked',
   selfProfileNotAllowed: 'selfProfileNotAllowed',
+  personNotFollowable: 'personNotFollowable',
   personLikelyChangedPublicUrl: 'personLikelyChangedPublicUrl',
   messagingNotAllowed: 'messagingNotAllowed',
   alreadyPending: 'alreadyPending',
@@ -136,6 +140,12 @@ export const LINKED_API_ACTION_ERROR = {
   conversationsNotSynced: 'conversationsNotSynced',
   threadNotFound: 'threadNotFound',
   ssiNotAvailable: 'ssiNotAvailable',
+  profileFieldNotSupported: 'profileFieldNotSupported',
+  invalidProfileValue: 'invalidProfileValue',
+  profileEditConflict: 'profileEditConflict',
+  profileEditorNotLoaded: 'profileEditorNotLoaded',
+  profileEditorUnsupported: 'profileEditorUnsupported',
+  profileUpdateUnconfirmed: 'profileUpdateUnconfirmed',
   unexpectedError: 'unexpectedError',
 } as const;
 export type TLinkedApiActionErrorType =
