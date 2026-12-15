@@ -66,9 +66,12 @@ import {
   RetrievePendingRequests,
   RetrievePerformance,
   RetrieveProfileViewers,
+  RetrieveSavedPosts,
   RetrieveSSI,
+  RetrieveThreads,
   RetrieveTrackedJobs,
   SaveJob,
+  SavePost,
   SearchCompanies,
   SearchJobs,
   SearchPeople,
@@ -83,9 +86,11 @@ import {
   UnfollowCompany,
   UnfollowPerson,
   UnsaveJob,
+  UnsavePost,
   UpdateProfileAbout,
   UpdateProfileIntro,
   WithdrawConnectionRequest,
+  WithdrawConnectionRequests,
 } from './operations';
 import {
   HttpClient,
@@ -166,9 +171,11 @@ class LinkedApi {
     this.syncInbox = new SyncInbox(this.httpClient);
     this.syncNetwork = new SyncNetwork(this.httpClient);
     this.manageConversation = new ManageConversation(this.httpClient);
+    this.retrieveThreads = new RetrieveThreads(this.httpClient);
     this.checkConnectionStatus = new CheckConnectionStatus(this.httpClient);
     this.sendConnectionRequest = new SendConnectionRequest(this.httpClient);
     this.withdrawConnectionRequest = new WithdrawConnectionRequest(this.httpClient);
+    this.withdrawConnectionRequests = new WithdrawConnectionRequests(this.httpClient);
     this.retrievePendingRequests = new RetrievePendingRequests(this.httpClient);
     this.retrieveInvitations = new RetrieveInvitations(this.httpClient);
     this.retrieveProfileViewers = new RetrieveProfileViewers(this.httpClient);
@@ -206,6 +213,9 @@ class LinkedApi {
     this.createPost = new CreatePost(this.httpClient);
     this.createRepost = new CreateRepost(this.httpClient);
     this.retrieveFeed = new RetrieveFeed(this.httpClient);
+    this.retrieveSavedPosts = new RetrieveSavedPosts(this.httpClient);
+    this.savePost = new SavePost(this.httpClient);
+    this.unsavePost = new UnsavePost(this.httpClient);
     this.retrieveSSI = new RetrieveSSI(this.httpClient);
     this.retrievePerformance = new RetrievePerformance(this.httpClient);
     this.updateProfileIntro = new UpdateProfileIntro(this.httpClient);
@@ -252,9 +262,11 @@ class LinkedApi {
       this.syncInbox,
       this.syncNetwork,
       this.manageConversation,
+      this.retrieveThreads,
       this.checkConnectionStatus,
       this.sendConnectionRequest,
       this.withdrawConnectionRequest,
+      this.withdrawConnectionRequests,
       this.retrievePendingRequests,
       this.retrieveInvitations,
       this.retrieveProfileViewers,
@@ -292,6 +304,9 @@ class LinkedApi {
       this.createPost,
       this.createRepost,
       this.retrieveFeed,
+      this.retrieveSavedPosts,
+      this.savePost,
+      this.unsavePost,
       this.retrieveSSI,
       this.retrievePerformance,
       this.updateProfileIntro,
@@ -502,6 +517,33 @@ class LinkedApi {
    * ```
    */
   public manageConversation: ManageConversation;
+
+  /**
+   * Retrieve the conversations of the standard LinkedIn inbox, newest activity first.
+   *
+   * Covers the Focused inbox and one-to-one conversations with a member: group chats, conversations with
+   * a company or a sponsored sender, the Other inbox and archived conversations are not included.
+   * `limit` is 1-500, 50 by default; `newerThan` keeps only conversations whose last activity is within
+   * that duration (`12h`, `5d`, `2w`, `3mo`; above three weeks, use months). The result is not stored.
+   *
+   * To load a conversation's messages, pass its `hashedUrl` to {@link syncConversation} as `personUrl`.
+   *
+   * @param params - Optional `limit` and `newerThan`
+   * @returns Promise resolving to the conversations, newest activity first
+   *
+   * @see {@link https://linkedapi.io/docs/action-st-retrieve-threads/ st.retrieveThreads Action Documentation}
+   *
+   * @example
+   * ```typescript
+   * const workflow = await linkedapi.retrieveThreads.execute({ limit: 100, newerThan: "2w" });
+   * const { data } = await linkedapi.retrieveThreads.result(workflow.workflowId);
+   *
+   * for (const thread of data ?? []) {
+   *   console.log(thread.name, thread.lastMessageAt, thread.hashedUrl);
+   * }
+   * ```
+   */
+  public readonly retrieveThreads: RetrieveThreads;
 
   /**
    * Send a message to a LinkedIn user via Sales Navigator.
@@ -1666,6 +1708,17 @@ class LinkedApi {
   public withdrawConnectionRequest: WithdrawConnectionRequest;
 
   /**
+   * Withdraw outgoing connection requests, oldest matching first. Returns no data.
+   * Limit: 1–50, default 20. Omit olderThan for no age filter; above three weeks, use months.
+   * No matching requests is a successful outcome. Read retrievePendingRequests to check the
+   * state afterwards. Withdrawals cannot be restored; LinkedIn blocks re-inviting the same
+   * person for up to three weeks.
+   *
+   * @see {@link https://linkedapi.io/docs/action-st-withdraw-connection-requests/ st.withdrawConnectionRequests}
+   */
+  public readonly withdrawConnectionRequests: WithdrawConnectionRequests;
+
+  /**
    * Retrieve all pending connection requests you have received.
    *
    * This method fetches a list of all pending connection requests that others have sent to you.
@@ -2224,6 +2277,15 @@ class LinkedApi {
    * ```
    */
   public readonly retrieveFeed: RetrieveFeed;
+
+  /** Retrieve saved posts, newest saved first. Limit: 1–100, default 20. */
+  public readonly retrieveSavedPosts: RetrieveSavedPosts;
+
+  /** Save a post by URL or URN. Already saved posts remain saved. */
+  public readonly savePost: SavePost;
+
+  /** Unsave a post by URL or URN. Already unsaved posts remain unsaved. */
+  public readonly unsavePost: UnsavePost;
 
   /**
    * Retrieve basic information about the LinkedIn account associated with the current API tokens.
